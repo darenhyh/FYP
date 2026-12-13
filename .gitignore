@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.work/
+work/
+outputs/
+.vscode/
+*.log
+*.sqlite
+*.sqlite3
+*.db
+demo_certs/*.key
+demo_certs/*.crt

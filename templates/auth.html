@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}{{ 'Create account' if mode=='register' else 'Sign in' }} · Sentinel{% endblock %}
+{% block content %}
+<div class="auth-card"><a class="brand auth-brand" href="/"><span class="brand-mark">S</span><span>Sentinel<small>CONFIGURATION REVIEW</small></span></a>
+<div class="eyebrow">WEB SECURITY CONFIGURATION</div><h1>{{ 'Create your workspace' if mode=='register' else 'Welcome back' }}</h1><p class="muted">{{ 'Keep permitted targets and assessment history in one place.' if mode=='register' else 'Sign in to review your permitted targets and results.' }}</p>
+<form method="post" class="form-stack"><input type="hidden" name="_csrf" value="{{ csrf_token }}">{% if mode=='register' %}<label>Your name<input name="name" maxlength="100" autocomplete="name" required placeholder="Name"></label>{% endif %}<label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><label>Password<input name="password" type="password" minlength="10" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}" required placeholder="{{ 'At least 10 characters' if mode=='register' else 'Your password' }}"></label><button class="button primary full">{{ 'Create account' if mode=='register' else 'Sign in' }} <span>→</span></button></form>
+{% if mode=='login' %}<p class="auth-switch"><a href="{{ url_for('forgot_password') }}">Forgot your password?</a></p>{% endif %}
+<p class="auth-switch">{{ 'Already have an account?' if mode=='register' else 'New to Sentinel?' }} <a href="{{ url_for('login' if mode=='register' else 'register') }}">{{ 'Sign in' if mode=='register' else 'Create account' }}</a></p>
+<div class="auth-scope"><span>◈</span><p><b>Scoped by design</b><br>Only standard response metadata is assessed. This is not a penetration test.</p></div></div>
+{% endblock %}

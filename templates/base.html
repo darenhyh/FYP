@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Sentinel · Configuration Review{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='report.css') }}">
+</head>
+<body>
+{% if session.get('user_id') %}
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">S</span><span>Sentinel<small>CONFIGURATION REVIEW</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav>
+    <a class="nav-link {{ 'active' if active == 'dashboard' }}" href="{{ url_for('dashboard') }}"><span>▦</span> Overview</a>
+    <a class="nav-link {{ 'active' if active == 'scan' }}" href="{{ url_for('scan') }}"><span>⌕</span> New assessment</a>
+    <a class="nav-link {{ 'active' if active == 'targets' }}" href="{{ url_for('targets_page') }}"><span>◎</span> Permitted targets</a>
+    <a class="nav-link {{ 'active' if active == 'history' }}" href="{{ url_for('history') }}"><span>◷</span> Assessment history</a>
+    <a class="nav-link {{ 'active' if active == 'scoring' }}" href="{{ url_for('scoring_guide') }}"><span>i</span> Rules &amp; scoring</a>
+  </nav>
+  <div class="sidebar-bottom"><div class="scope-mini"><span class="scope-dot"></span><div><b>Passive checks only</b><small>No payloads or exploits</small></div></div>
+    <div class="profile"><div class="avatar">{{ session.get('user_name','U')[0]|upper }}</div><div class="profile-name">{{ session.get('user_name') }}<small>Project workspace</small></div><form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token }}"><button class="icon-button" title="Sign out" aria-label="Sign out">↗</button></form></div>
+  </div>
+</aside>
+<main class="main"><header class="topbar"><div class="crumb">Workspace <span>/</span> {% block crumb %}Overview{% endblock %}</div><div class="topbar-right"><span class="live-dot"></span> Local assessment environment</div></header>
+  <div class="page-wrap">
+{% else %}
+<main class="auth-layout">
+{% endif %}
+{% with messages = get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flash-stack">{% for category,message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+{% if session.get('user_id') %}</div><footer class="page-footer">Sentinel · HTTPS &amp; security header configuration assessment <span>FYP II project</span></footer>{% endif %}
+</main>
+</body></html>

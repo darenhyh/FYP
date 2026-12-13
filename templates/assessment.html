@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block crumb %}Assessment result{% endblock %}
+{% block title %}Assessment report — Sentinel{% endblock %}
+{% block content %}
+<section class="page-heading report-heading">
+  <div><div class="eyebrow">CONFIGURATION ASSESSMENT REPORT · {{ result.created_at|dateformat }}</div><h1>Assessment result</h1><p class="muted">{{ result.display_url }}</p></div>
+  <div class="report-actions"><button class="button secondary" type="button" onclick="window.print()">Print / Save as PDF</button><a class="button secondary" href="{{ url_for('history') }}">Assessment history</a></div>
+</section>
+
+<div class="result-hero">
+  <div class="result-score"><div class="score-ring {{ result.risk_level|lower }}" style="--score:{{ result.risk_score }}"><div><strong>{{ result.risk_score }}</strong><small>/ 100</small></div></div><div><div class="eyebrow">CONFIGURATION CONCERN</div><span class="badge large {{ result.risk_level|lower }}">{{ result.risk_level }} concern</span></div></div>
+  <div class="result-summary"><h2>{% if result.checks_saved %}{{ pass_percent }}% pass rate · {{ passed_count }} of {{ checks|length }} applicable checks{% else %}Pass rate unavailable for this older result{% endif %}</h2><p>{% if result.risk_score == 0 %}0/100 configuration concern: none of the recorded applicable checks failed.{% else %}{{ result.risk_score }}/100 configuration concern: failed checks added their configured weights.{% endif %} This is not an overall website security score.</p><div class="score-thresholds">Configured rules observed: {{ checks|length }} of {{ scored.rule_count }}. Concern cutoffs: {% for level in scored.levels %}{{ level.name }} ≤ {{ level.maximum }}{% if not loop.last %} · {% endif %}{% endfor %}</div><div class="result-facts"><span>HTTP status<b>{{ result.status_code or 'Not observed' }}</b></span><span>Requests<b>{{ result.request_count }} / 6</b></span><span>TLS protocol<b>{{ result.tls_version or 'Not observed' }}</b></span></div></div>
+</div>
+
+{% if comparison %}
+<section class="panel comparison-panel">
+  <div class="section-heading"><div><h2>Compared with previous assessment</h2><p class="muted">{{ comparison.assessment.created_at|dateformat }}</p></div>
+    <span class="score-change {{ 'better' if comparison.score_change < 0 else 'worse' if comparison.score_change > 0 else 'same' }}">{% if comparison.score_change == 0 %}No numeric change{% elif comparison.score_change > 0 %}+{{ comparison.score_change }} concern points{% else %}{{ comparison.score_change }} concern points{% endif %}</span>
+  </div>
+  <p class="comparison-caption">Previous result: {{ comparison.assessment.risk_score }}/100, {{ comparison.assessment.risk_level }} concern. Current result: {{ result.risk_score }}/100, {{ result.risk_level }} concern. Same scores mean the weighted total is unchanged; compare the check states below to see whether the underlying results also match. A lower score means fewer weighted failures. Older records may show “Not recorded.”</p>
+  <div class="comparison-changes">
+    {% for item in comparison.checks %}
+      {% if item.before == 'not_applicable' %}<div><span class="comparison-state unknown">Not applicable</span><span>{{ item.title }}</span></div>
+      {% elif item.before is none %}<div><span class="comparison-state unknown">Not recorded</span><span>{{ item.title }}</span></div>
+      {% elif item.before != item.after %}<div><span class="comparison-state {{ 'resolved' if item.after else 'new-issue' }}">{{ 'Resolved' if item.after else 'New issue' }}</span><span>{{ item.title }}</span></div>
+      {% else %}<div><span class="comparison-state unchanged">{{ 'Still passing' if item.after else 'Still flagged' }}</span><span>{{ item.title }}</span></div>{% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<div class="section-heading"><div><h2>Score breakdown</h2><p class="muted">Configured weights and observed evidence for each check.</p></div><a class="text-link" href="{{ url_for('scoring_guide') }}">How scoring works →</a></div>
+{% if checks %}<div class="check-results">
+  {% for check in checks %}
+  <article class="panel check-result {{ 'passed' if check.passed else 'failed' }}">
+    <div class="check-result-top"><div><span class="check-state {{ 'pass' if check.passed else 'fail' }}">{{ 'Passed' if check.passed else 'Needs attention' }}</span><h3>{{ check.title }}</h3></div><span class="check-weight">{% if check.passed %}0{% else %}+{{ check.weight }}{% endif %} <small>/ {{ scored.maximum_score }} points</small></span></div>
+    {% set contribution = 0 if check.passed else check.weight %}
+    <div class="check-weight-track" role="meter" aria-label="{{ check.title }} contribution to configuration concern" aria-valuemin="0" aria-valuemax="{{ scored.maximum_score }}" aria-valuenow="{{ contribution }}"><span style="width:{{ (contribution * 100 / scored.maximum_score)|round|int }}%"></span></div>
+    <p class="check-explanation">{{ check.explanation }}</p>
+    <div class="observed"><b>OBSERVED</b><span>{{ check.observed or 'No value observed' }}</span></div>
+    {% if check.observed == 'Not present' and check.rule_key in ['strict-transport-security', 'content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy'] %}<p class="not-present-explanation">The final page response in this scan did not include a non-empty header with this name. The same site may return different headers on another page or redirect response.</p>{% endif %}
+    {% if not check.passed %}<div class="recommendation"><b>RECOMMENDED ACTION</b><p>{{ check.recommendation }}</p></div>{% endif %}
+  </article>
+  {% endfor %}
+</div>{% else %}<div class="panel empty-state"><h3>No check details were stored for this assessment</h3><p>This is an older result. Run a new assessment to see its full score breakdown.</p></div>{% endif %}
+{% if not_assessed %}<section class="panel unassessed-panel"><h3>Other configured rules</h3><p>These do not count as passed checks or add points to this result.</p><ul>{% for item in not_assessed %}<li><b>{{ item.title }}</b><span>{{ item.reason }}</span></li>{% endfor %}</ul></section>{% elif not result.checks_saved %}<section class="panel unassessed-panel"><h3>Older result details</h3><p>This assessment was saved before all applicable check outcomes were stored. Missing rows cannot be treated as passes. Run a new assessment for a complete comparison.</p></section>{% endif %}
+
+{% if result.redirect_chain %}<section class="panel redirect-panel"><h3>Request path</h3><p class="muted">{{ result.request_count }} standard request(s), within the six-request maximum.</p><ol>{% for hop in result.redirect_chain.split('\n') %}<li><code>{{ hop }}</code></li>{% endfor %}</ol></section>{% endif %}
+<div class="notice scope-notice"><span>i</span><div><b>Scope limitation</b><p>This report covers predefined HTTPS/TLS, response-header, status-code and redirect indicators only. It does not test application vulnerabilities, authentication, business logic or server-side weaknesses. The score does not represent the website’s overall cybersecurity level.</p></div></div>
+{% endblock %}

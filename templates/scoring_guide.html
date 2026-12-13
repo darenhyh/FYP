@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block crumb %}Rules &amp; scoring{% endblock %}
+{% block title %}Rules &amp; scoring — Sentinel{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div><div class="eyebrow">TRANSPARENT RULE-BASED MODEL</div><h1>How the score works</h1><p class="muted">The score describes configuration concern in the checks this system observed. It is not an overall security rating.</p></div>
+</section>
+
+<section class="panel scoring-overview">
+  <h2>Calculation</h2>
+  <div class="formula">Concern score = lower of 100 and the sum of weights for failed, applicable checks</div>
+  <p>A failed check adds its configured weight. A passed check adds zero. A check that was not applicable or was not collected is omitted; it is not counted as a pass. The result page shows the number of applicable checks that passed separately from the concern score.</p>
+  <p><b>How to read the scale:</b> lower is better. A clean result is <b>0/100 concern</b>. A result of <b>100/100 is maximum concern</b>, not a perfect website.</p>
+  <div class="score-levels">{% for level in rules.levels %}<span class="badge {{ level.name|lower }}">{{ level.name }} concern: up to {{ level.maximum }}</span>{% endfor %}</div>
+</section>
+
+<div class="section-heading scoring-rules-heading"><div><h2>Configured checks</h2><p class="muted">Weights are read from <code>config/rules.json</code>.</p></div></div>
+<section class="panel table-panel scoring-table">
+  <table><thead><tr><th>INDICATOR</th><th>WEIGHT ADDED ON FAILURE</th><th>WHAT THE CURRENT CHECK OBSERVES</th></tr></thead><tbody>
+  {% for rule in rules.rules %}<tr><td><b class="target-domain">{{ rule.title }}</b></td><td>+{{ rule.weight }}</td><td>{{ rule.explanation }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+
+<section class="panel scoring-notes">
+  <h2>Why a scan may show 9 of 10 rules</h2>
+  <p>The HTTP-to-HTTPS redirect check applies when the submitted URL starts with HTTP. The HTTPS downgrade check applies when it starts with HTTPS. A single scan starts with one scheme, so the other redirect rule is not applicable. The result marks this explicitly instead of treating it as a pass.</p>
+</section>
+
+<section class="panel scoring-notes">
+  <h2>Why a result may repeat or change</h2>
+  <p>With the same target response and the same rule configuration, the calculation is deterministic: the same failed checks add the same weights and produce the same level. The history comparison shows whether each recorded check stayed passing, stayed flagged, was resolved, or became a new issue.</p>
+  <p>A later result can change if the website’s response headers, redirect path, TLS certificate, or negotiated connection changes. A check may also be absent when it did not apply to that assessment. Matching total scores do not always mean identical findings, so review the per-check comparison as well.</p>
+</section>
+
+<section class="panel scoring-notes">
+  <h2>What “Not present” means</h2>
+  <p>For a response-header check, “Not present” means the final page response in that scan did not contain a non-empty header with that name. The scanner follows only same-host redirects, up to five, and evaluates the final response. Another page or an earlier redirect response may return different headers.</p>
+  <p>This project checks the presence of its selected headers. Presence alone does not prove that a header’s policy value is well configured. HTTPS, certificate, status-code, and redirect observations are shown separately where the scan collected them.</p>
+</section>
+
+<div class="notice scope-notice"><span>i</span><div><b>Scope reminder</b><p>Only the predefined, passive HTTPS/TLS, header, status-code and redirect checks contribute to this score. The system does not crawl pages, submit forms, inject payloads, or test application vulnerabilities.</p></div></div>
+{% endblock %}

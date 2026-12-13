@@ -1,0 +1,22 @@
+{
+  "model_name": "Transparent configuration concern score (provisional)",
+  "description": "Adds weighted points for failed, observable checks. The score represents concern within the limited checks only, not overall website security.",
+  "maximum_score": 100,
+  "levels": [
+    {"name": "Low", "maximum": 24},
+    {"name": "Medium", "maximum": 54},
+    {"name": "High", "maximum": 100}
+  ],
+  "rules": [
+    {"key": "https_available", "weight": 20, "severity": "High", "title": "HTTPS is unavailable", "explanation": "The submitted assessment did not establish a valid HTTPS connection.", "recommendation": "Enable HTTPS with a valid TLS certificate and direct visitors to the HTTPS version."},
+    {"key": "https_redirect", "weight": 15, "severity": "High", "title": "HTTP does not redirect to HTTPS", "explanation": "The HTTP request did not finish at an HTTPS URL.", "recommendation": "Configure the website to redirect HTTP requests to HTTPS."},
+    {"key": "https_downgrade", "weight": 15, "severity": "High", "title": "HTTPS redirects to HTTP", "explanation": "The observed redirect path ended on an unencrypted HTTP URL.", "recommendation": "Keep the redirect destination on HTTPS and update the link or server configuration that caused the downgrade."},
+    {"key": "certificate_expiry", "weight": 20, "severity": "High", "title": "TLS certificate may be expired or unavailable", "explanation": "The certificate expiry information was missing or indicated an expired certificate.", "recommendation": "Install or renew a valid certificate for this hostname and verify the complete certificate chain."},
+    {"key": "strict-transport-security", "weight": 12, "severity": "High", "title": "HSTS header is missing", "explanation": "Browsers are not instructed to require HTTPS on future visits.", "recommendation": "Configure Strict-Transport-Security after confirming HTTPS works for the site and relevant subdomains."},
+    {"key": "content-security-policy", "weight": 12, "severity": "High", "title": "Content Security Policy is missing", "explanation": "No CSP response header was observed to restrict browser content sources.", "recommendation": "Define a Content-Security-Policy that fits the site and test it in report-only mode before enforcement."},
+    {"key": "x-frame-options", "weight": 8, "severity": "Medium", "title": "Clickjacking protection header is missing", "explanation": "No X-Frame-Options header was observed.", "recommendation": "Set X-Frame-Options to DENY or SAMEORIGIN, or configure frame-ancestors in CSP."},
+    {"key": "x-content-type-options", "weight": 8, "severity": "Medium", "title": "MIME type protection header is missing", "explanation": "No X-Content-Type-Options header was observed.", "recommendation": "Set X-Content-Type-Options: nosniff."},
+    {"key": "referrer-policy", "weight": 5, "severity": "Low", "title": "Referrer Policy is missing", "explanation": "No Referrer-Policy header was observed to limit referrer data.", "recommendation": "Set a policy such as strict-origin-when-cross-origin, based on the site's needs."},
+    {"key": "permissions-policy", "weight": 5, "severity": "Low", "title": "Permissions Policy is missing", "explanation": "No Permissions-Policy header was observed to restrict browser capabilities.", "recommendation": "Define a Permissions-Policy for the browser features the site uses."}
+  ]
+}

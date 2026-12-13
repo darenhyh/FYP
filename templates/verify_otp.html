@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Verify reset code — Sentinel{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <a class="brand auth-brand" href="{{ url_for('login') }}"><span class="brand-mark">S</span><span>Sentinel<small>CONFIGURATION REVIEW</small></span></a>
+  <div class="eyebrow">ACCOUNT RECOVERY</div>
+  <h1>Enter your code</h1>
+  <p class="muted">Enter the six-digit code sent to your email. It expires in 10 minutes.</p>
+  <form method="post" class="form-stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <label>Six-digit code<input name="otp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="000000"></label>
+    <button class="button primary full">Verify code</button>
+  </form>
+  <p class="auth-switch"><a href="{{ url_for('forgot_password') }}">Request another code</a></p>
+</div>
+{% endblock %}
